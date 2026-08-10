@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GlassSync NOC | Monitoramento</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <aside class="sidebar">
+      <div class="brand"><span class="brandMark">G</span><div><strong id="siteName">GlassSync NOC</strong><span>Monitoring console</span></div></div>
+      <p class="navLabel">Monitoramento</p>
+      <nav class="nav">
+        <button class="navItem active" data-view="dashboard"><span>Visao operacional</span></button>
+        <button class="navItem" data-view="problems"><span>Problemas</span><b id="problemPill">0</b></button>
+        <button class="navItem" data-view="devices"><span>Hosts</span></button>
+        <button class="navItem" data-view="services"><span>Servicos</span></button>
+        <button class="navItem" data-view="maps"><span>Mapas</span></button>
+        <button class="navItem" data-view="wall"><span>Mural NOC</span></button>
+        <button class="navItem" data-view="dashboards"><span>Paineis</span></button>
+        <button class="navItem" data-view="analysis"><span>Analise</span></button>
+        <button class="navItem" data-view="events"><span>Eventos</span></button>
+      </nav>
+      <p class="navLabel">Administracao</p>
+      <nav class="nav"><button class="navItem" data-view="config"><span>Configuracao</span></button></nav>
+      <div class="sidebarFooter"><span class="collectorDot"></span>Coletor ativo</div>
+    </aside>
+
+    <main class="shell">
+      <header class="topbar">
+        <div><p class="eyebrow">Central de operacoes</p><h1 id="viewTitle">Visao operacional</h1><p class="subtitle" id="viewSubtitle">Estado em tempo real da infraestrutura monitorada.</p></div>
+        <div class="topActions"><span id="lastUpdate" class="lastUpdate">Carregando dados...</span><button class="ghost iconText" type="button" id="sidebarToggle">Ocultar menu</button><button class="ghost iconText" type="button" id="refreshTop">Atualizar</button><button class="ghost iconText" type="button" id="fullscreen">Tela cheia</button></div>
+      </header>
+
+      <div class="statusBar"><span><i class="stateDot online"></i><strong id="onlinePill">0</strong> operacionais</span><span><i class="stateDot offline"></i><strong id="offlinePill">0</strong> indisponiveis</span><span><i class="stateDot maintenance"></i><strong id="maintenancePill">0</strong> manutencao</span></div>
+      <div id="notice" class="notice" hidden></div>
+
+      <section class="view active" data-view-panel="dashboard">
+        <section class="dashboard" aria-label="Resumo operacional">
+          <article class="metric ok"><span>Operacionais</span><strong id="onlineCount">0</strong><small>hosts respondendo</small></article>
+          <article class="metric danger"><span>Indisponiveis</span><strong id="offlineCount">0</strong><small>fora de manutencao</small></article>
+          <article class="metric disaster"><span>Problemas</span><strong id="problemCount">0</strong><small>incidentes abertos</small></article>
+          <article class="metric info"><span>Hosts</span><strong id="deviceCount">0</strong><small>inventario monitorado</small></article>
+          <article class="metric warning"><span>Disponibilidade</span><strong id="availabilityCount">0%</strong><small>historico acumulado</small></article>
+        </section>
+
+        <section class="content serverHealthPanel"><div class="sectionHead"><div><p class="eyebrow">Coletor NOC</p><h2>Saude do servidor e conectividade</h2></div><span id="serverHostname" class="meta"></span></div><div id="serverHealth" class="serverHealth"></div></section>
+
+        <section class="dashboardLayout">
+          <section class="content hostWallPanel"><div class="sectionHead"><div><p class="eyebrow">Mapa operacional</p><h2>Estado dos hosts</h2></div><span class="meta">Ultimas 24 verificacoes</span></div><div id="hostWall" class="hostWall"></div></section>
+          <section class="content groupPanel"><div><p class="eyebrow">Saude por grupo</p><h2>Servicos monitorados</h2></div><div id="groupHealth" class="groupHealth"></div></section>
+        </section>
+        <section class="content chartPanel"><div class="sectionHead"><div><p class="eyebrow">Grafico de itens</p><h2>Disponibilidade e latencia</h2></div><label class="chartSelect">Host<select id="chartDevice" aria-label="Host do grafico"></select></label></div><div id="deviceChart" class="deviceChart"></div></section>
+        <section class="split"><section class="content"><div class="sectionHead"><div><p class="eyebrow">Problemas ativos</p><h2>Fila de atuacao</h2></div><button class="textAction" type="button" onclick="document.querySelector('[data-view=problems]').click()">Ver todos</button></div><div id="dashboardProblems" class="problemList"></div></section><section class="content"><div><p class="eyebrow">Linha do tempo</p><h2>Eventos recentes</h2></div><div id="dashboardEvents" class="events compactEvents"></div></section></section>
+      </section>
+
+      <section class="view" data-view-panel="wall"><section id="nocWall" class="nocWall"><header class="wallHeader"><div><p class="eyebrow">Modo mural</p><h2 id="wallTitle">Operacao NOC</h2></div><div class="wallMeta"><strong id="wallClock">--:--:--</strong><span id="wallStatus">Atualizando</span><button class="ghost compactButton" type="button" id="wallPrevious" title="Tela anterior">Anterior</button><button class="ghost compactButton" type="button" id="wallNext" title="Proxima tela">Proxima</button><button class="ghost compactButton" type="button" id="wallFullscreen">Tela cheia</button></div></header><div id="nocWallContent" class="nocWallContent"></div><footer class="wallFooter"><div id="wallSlideDots" class="wallSlideDots"></div><span id="wallLastUpdate"></span></footer></section></section>
+
+      <section class="view" data-view-panel="problems">
+        <div class="toolbar"><label>Severidade<select id="problemSeverityFilter"><option value="all">Todas</option><option value="disaster">Desastre</option><option value="high">Alta</option><option value="average">Media</option><option value="warning">Aviso</option><option value="info">Info</option></select></label><label>Reconhecimento<select id="problemAckFilter"><option value="all">Todos</option><option value="pending">Pendentes</option><option value="ack">Reconhecidos</option></select></label><label>Grupo<input id="problemGroupFilter" placeholder="Filtrar grupo"></label></div>
+        <section class="content"><div id="problemsTable" class="tableWrap"></div></section>
+      </section>
+
+      <section class="view" data-view-panel="devices">
+        <div class="toolbar"><label>Buscar<input id="deviceSearch" placeholder="Nome, IP ou grupo"></label><label>Status<select id="deviceStatusFilter"><option value="all">Todos</option><option value="online">Online</option><option value="offline">Offline</option><option value="maintenance">Manutencao</option><option value="paused">Pausado</option><option value="unknown">Aguardando</option></select></label><button class="ghost iconText" type="button" id="refresh">Atualizar</button></div>
+        <section class="content"><div id="devicesTable" class="tableWrap"></div></section>
+      </section>
+
+      <section class="view" data-view-panel="services"><div class="sectionHead serviceViewHead"><div><p class="eyebrow">Visao de negocio</p><h2>Servicos monitorados</h2></div><button class="ghost" type="button" id="newService">Novo servico</button></div><div id="servicesGrid" class="servicesGrid"></div></section>
+
+      <section class="view" data-view-panel="maps">
+        <div class="toolbar mapToolbar"><label>Mapa<select id="mapSelect" aria-label="Mapa de topologia"></select></label><label>Novo mapa<input id="mapName" maxlength="60" placeholder="Topologia matriz"></label><button class="ghost" type="button" id="createMap">Criar mapa</button><label>Host<select id="mapHostSelect" aria-label="Host para adicionar ao mapa"></select></label><button class="ghost" type="button" id="addMapHost">Adicionar host</button><button class="ghost" type="button" id="connectMapNodes">Conectar</button><button class="ghost" type="button" id="removeMapSelection">Remover</button><button class="ghost" type="button" id="testMapLinks">Teste de ping</button><button class="ghost" type="button" id="mapFullscreen">Tela cheia</button></div>
+        <section id="topologyWorkspace" class="topologyWorkspace"><div class="topologyStage"><div id="topologyViewport" class="topologyViewport"><div id="topologyCanvas" class="topologyCanvas"><svg id="topologyLinks" class="topologyLinks" aria-label="Ligacoes entre hosts"></svg><div id="topologyNodes" class="topologyNodes"></div></div></div><aside class="mapTelemetry"><div class="mapTelemetryHead"><div><p class="eyebrow">Telemetria</p><h2>Latencia dos hosts</h2></div><span id="mapHostCount" class="meta"></span></div><div id="mapLatencyCharts" class="mapLatencyCharts"></div></aside></div><div class="topologyLegend"><span><i class="legendBand up"></i>Operacional</span><span><i class="legendBand down"></i>Falha</span><span><i class="legendBand maintenance"></i>Manutencao ou aguardando</span></div></section>
+      </section>
+
+      <section class="view" data-view-panel="events"><section class="content"><div><p class="eyebrow">Historico</p><h2>Eventos da operacao</h2></div><div id="events" class="events"></div></section></section>
+
+      <section class="view" data-view-panel="dashboards"><div class="toolbar dashboardToolbar"><label>Painel<select id="dashboardSelect" aria-label="Painel personalizado"></select></label><label>Novo painel<input id="dashboardName" maxlength="100" placeholder="Operacao noturna"></label><button class="ghost" type="button" id="createDashboard">Criar painel</button><button class="ghost" type="button" id="saveDashboard">Salvar widgets</button><button class="ghost" type="button" id="deleteDashboard">Excluir</button></div><section class="content dashboardBuilder"><div><p class="eyebrow">Composicao</p><h2>Widgets visiveis</h2></div><div id="dashboardWidgetChecks" class="checks widgetChecks"></div></section><div id="customDashboard" class="customDashboard"></div></section>
+
+      <section class="view" data-view-panel="analysis"><div class="sectionHead"><div><p class="eyebrow">Historico e capacidade</p><h2>Analise operacional</h2></div><button class="ghost" type="button" id="exportReport">Exportar CSV</button></div><section id="analysisSummary" class="analysisSummary"></section><section class="content"><div><p class="eyebrow">Disponibilidade por host</p><h2>Indicadores acumulados</h2></div><div id="analysisTable" class="tableWrap"></div></section></section>
+
+      <section class="view" data-view-panel="config">
+        <nav class="configTabs" aria-label="Secoes de configuracao"><button type="button" class="configTab active" data-config-section="hosts">Inventario e hosts</button><button type="button" class="configTab" data-config-section="alerts">Alertas</button><button type="button" class="configTab" data-config-section="services">Servicos</button><button type="button" class="configTab" data-config-section="noc">NOC e conectividade</button></nav>
+        <section class="grid configGrid">
+          <form class="panel hostForm configSection active" data-config-panel="hosts" id="deviceForm"><div class="panelHead"><div><p class="eyebrow">Inventario</p><h2>Host monitorado</h2></div><button type="submit" id="deviceSubmit">Adicionar host</button></div><input type="hidden" id="deviceId"><label>Nome do host<input id="deviceName" required placeholder="Core router matriz"></label><label>IP ou hostname<input id="deviceIp" required placeholder="192.168.0.1"></label><label>Grupo<input id="deviceGroup" placeholder="Rede / Matriz"></label><fieldset><legend>Tipo visual</legend><div id="iconPicker" class="iconPicker"></div></fieldset><div class="formRow"><label>Intervalo (segundos)<input id="deviceInterval" required type="number" min="5" value="30"></label><label>Falhas para incidente<input id="failThreshold" required type="number" min="1" value="1"></label></div><div class="formRow"><label>Sucessos para recuperar<input id="successThreshold" required type="number" min="2" value="2"></label><label>Severidade<select id="deviceSeverity"><option value="high">Alta</option><option value="disaster">Desastre</option><option value="average">Media</option><option value="warning">Aviso</option><option value="info">Info</option></select></label></div><fieldset><legend>Inventario enriquecido</legend><div class="formRow"><label>Localizacao<input id="deviceLocation" maxlength="120" placeholder="Matriz / rack 02"></label><label>Responsavel<input id="deviceResponsible" maxlength="100" placeholder="Equipe de redes"></label></div><div class="formRow"><label>Fabricante<input id="deviceVendor" maxlength="80" placeholder="MikroTik"></label><label>Modelo<input id="deviceModel" maxlength="100" placeholder="CCR2004"></label></div><div class="formRow"><label>Operadora do link<input id="deviceLinkProvider" maxlength="100" placeholder="Operadora local"></label><label>Tags<input id="deviceTags" maxlength="200" placeholder="core, matriz, link-principal"></label></div><label>Observacoes<textarea id="deviceNotes" maxlength="1000" placeholder="Informacoes tecnicas e operacionais"></textarea></label></fieldset><fieldset><legend>Janela de manutencao</legend><label>Silenciar ate<input id="maintenanceUntil" type="datetime-local"></label><label>Motivo<input id="maintenanceNote" maxlength="160" placeholder="Atualizacao programada"></label></fieldset><fieldset><legend>Destinos de alerta</legend><div id="destinationChecks" class="checks"></div><label>Politica de repeticao<select id="deviceAlertPolicy"></select></label></fieldset><label class="switch"><input id="deviceEnabled" type="checkbox" checked>Monitoramento ativo</label><button type="button" class="ghost" id="clearDevice">Limpar formulario</button></form>
+
+          <section class="configStack"><form class="panel configSection" data-config-panel="alerts" id="destinationForm"><div class="panelHead"><div><p class="eyebrow">Alertas</p><h2>Destino Telegram</h2></div><button type="submit" id="destinationSubmit">Adicionar destino</button></div><input type="hidden" id="destinationId"><label>Nome do destino<input id="destinationName" required placeholder="Equipe NOC"></label><label>Chat ID<input id="telegramChatId" required placeholder="-1001234567890"></label><label class="switch"><input id="destinationEnabled" type="checkbox" checked>Destino ativo</label><button type="button" class="ghost" id="clearDestination">Limpar formulario</button><div id="destinations" class="destinationList"></div></form><form class="panel configSection" data-config-panel="services" id="serviceForm"><div class="panelHead"><div><p class="eyebrow">Visao de negocio</p><h2>Servico monitorado</h2></div><button type="submit" id="serviceSubmit">Adicionar servico</button></div><input type="hidden" id="serviceId"><label>Nome<input id="serviceName" required maxlength="100" placeholder="Internet matriz"></label><label>Descricao<input id="serviceDescription" maxlength="240" placeholder="Acesso principal da operacao"></label><div class="formRow"><label>Severidade<select id="serviceSeverity"><option value="high">Alta</option><option value="disaster">Desastre</option><option value="average">Media</option><option value="warning">Aviso</option><option value="info">Info</option></select></label><label>Tags<input id="serviceTags" maxlength="200" placeholder="internet, matriz"></label></div><fieldset><legend>Hosts que compoem o servico</legend><div id="serviceDeviceChecks" class="checks"></div></fieldset><label class="switch"><input id="serviceEnabled" type="checkbox" checked>Servico ativo</label><button type="button" class="ghost" id="clearService">Limpar formulario</button><div id="serviceConfigList" class="destinationList"></div></form><form class="panel configSection" data-config-panel="alerts" id="policyForm"><div class="panelHead"><div><p class="eyebrow">Alertas</p><h2>Politica de repeticao</h2></div><button type="submit" id="policySubmit">Adicionar politica</button></div><input type="hidden" id="policyId"><label>Nome<input id="policyName" required maxlength="100" placeholder="Incidente critico"></label><div class="formRow"><label>Repetir a cada (min)<input id="policyRepeatMinutes" type="number" min="0" value="0"></label><label>Escalonar apos (min)<input id="policyEscalateMinutes" type="number" min="0" value="0"></label></div><label class="switch"><input id="policyEnabled" type="checkbox" checked>Politica ativa</label><button type="button" class="ghost" id="clearPolicy">Limpar formulario</button><div id="policyConfigList" class="destinationList"></div></form><form class="panel settings configSection" data-config-panel="noc" id="settingsForm"><div class="panelHead"><div><p class="eyebrow">Sistema</p><h2>Console, bot e conectividade</h2></div><button type="submit">Salvar</button></div><label>Nome do console<input id="siteNameInput" required maxlength="60" placeholder="GlassSync NOC"></label><label>Operadora do link do NOC<input id="providerName" maxlength="100" placeholder="Operadora ou circuito principal"></label><fieldset><legend>Testes de internet</legend><div class="formRow"><label>Destino 1<input id="internetTarget1Name" maxlength="40" placeholder="Cloudflare"></label><label>IP ou host<input id="internetTarget1Host" maxlength="120" placeholder="1.1.1.1"></label></div><div class="formRow"><label>Destino 2<input id="internetTarget2Name" maxlength="40" placeholder="Google"></label><label>IP ou host<input id="internetTarget2Host" maxlength="120" placeholder="8.8.8.8"></label></div></fieldset><fieldset><legend>Mural NOC</legend><label>Mapa principal<select id="nocWallMap"></select></label><div class="formRow"><label>Rotacao (segundos)<input id="nocWallRotation" type="number" min="10" max="900" value="45"></label><label class="switch"><input id="nocWallAutoRotate" type="checkbox" checked>Rotacao automatica</label></div><div id="nocWallSlideChecks" class="checks"></div></fieldset><label>Token do Telegram<input id="telegramBotToken" placeholder="123456:ABC..." autocomplete="off"></label><p id="tokenStatus" class="hint"></p></form></section>
+        </section>
+      </section>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>

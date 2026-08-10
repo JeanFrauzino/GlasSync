@@ -1,0 +1,19 @@
+# Runtime and local dependencies
+node_modules/
+*.log
+npm-debug.log*
+
+# Local monitoring data - may contain Telegram configuration and operational history
+data/*
+!data/.gitkeep
+
+# Local environment configuration
+.env
+.env.*
+!.env.example
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

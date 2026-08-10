@@ -1,0 +1,13 @@
+{
+  "name": "glasssync-monitor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Web monitoring system for devices, destinations, and Telegram alerts.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}
